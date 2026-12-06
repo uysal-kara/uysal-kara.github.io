@@ -4,17 +4,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>404 - Page Not Found | {{ .Site.Title }}</title>
-    <link rel="stylesheet" href="{{ "style.css" | absURL }}" />
+    <meta name="theme-color" content="#2563eb" />
+    <script>
+      (function() {
+        var html = document.documentElement;
+        var savedTheme = localStorage.getItem('theme');
+        var systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var isDark = savedTheme === 'dark' || (!savedTheme && systemPrefersDark);
+        html.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      })();
+    </script>
     <style>
+      :root {
+        --color-bg: #fafafa;
+        --color-text: #1a1a1a;
+        --color-text-secondary: #6b6b6b;
+        --color-text-tertiary: #999999;
+        --color-accent: #2563eb;
+        --color-accent-hover: #1d4ed8;
+      }
+      html[data-theme="dark"] {
+        --color-bg: #0a0a0a;
+        --color-text: #e5e5e5;
+        --color-text-secondary: #a3a3a3;
+        --color-text-tertiary: #737373;
+        --color-accent: #3b82f6;
+        --color-accent-hover: #2563eb;
+      }
       body {
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         display: flex;
         justify-content: center;
         align-items: center;
         min-height: 100vh;
         margin: 0;
-        background: #fafafa;
-        color: #1a1a1a;
+        background: var(--color-bg);
+        color: var(--color-text);
+        transition: background-color 0.3s ease, color 0.3s ease;
       }
       .error-container {
         text-align: center;
@@ -23,23 +49,23 @@
       .error-code {
         font-size: 96px;
         font-weight: 700;
-        color: #2563eb;
+        color: var(--color-accent);
         margin: 0;
       }
       .error-message {
         font-size: 24px;
-        color: #6b6b6b;
+        color: var(--color-text-secondary);
         margin: 20px 0;
       }
       .error-description {
         font-size: 16px;
-        color: #999999;
+        color: var(--color-text-tertiary);
         margin-bottom: 30px;
       }
       .back-link {
         display: inline-block;
         padding: 12px 24px;
-        background: #2563eb;
+        background: var(--color-accent);
         color: white;
         border-radius: 6px;
         text-decoration: none;
@@ -47,7 +73,7 @@
         transition: background 0.2s;
       }
       .back-link:hover {
-        background: #1d4ed8;
+        background: var(--color-accent-hover);
         color: white;
       }
     </style>

@@ -6,6 +6,7 @@
   "display": "standalone",
   "background_color": "#fafafa",
   "theme_color": "#2563eb",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait-primary",
   "scope": "/",
   "lang": "en",

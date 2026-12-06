@@ -6,7 +6,7 @@
 {{ $styles := resources.Get "css/main.css" }}
 {{ with $styles }}
   {{ $styles = . | minify | fingerprint }}
-  <link rel="stylesheet" href="{{ .Permalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous">
+  <link rel="stylesheet" href="{{ $styles.Permalink }}" integrity="{{ $styles.Data.Integrity }}" crossorigin="anonymous">
 {{ end }}
 
 {{ if .Params.description }}
@@ -45,9 +45,8 @@
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:creator" content="@uysal_kara" />
 
-<!-- Theme color for mobile browsers -->
-<meta name="theme-color" content="#2563eb" media="(prefers-color-scheme: light)" />
-<meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+<!-- Theme color for mobile browsers (updated by dark-mode.js on toggle) -->
+<meta name="theme-color" content="#2563eb" />
 
 <!-- Web App Manifest -->
 <link rel="manifest" href="{{ "manifest.json" | absURL }}" />

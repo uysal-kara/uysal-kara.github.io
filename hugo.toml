@@ -49,6 +49,14 @@ theme = "mytheme"
 [taxonomies]
   tag = "tags"
 
+# Syntax highlighting
+[markup.highlight]
+  noClasses = false
+  lineNos = false
+  codeFences = true
+  guessSyntax = false
+  tabWidth = 4
+
 # Output Formats
 [outputs]
   home = ["HTML", "RSS"]

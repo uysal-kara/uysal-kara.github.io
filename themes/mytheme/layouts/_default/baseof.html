@@ -23,7 +23,8 @@
     {{ partial "footer.html" . }}
     {{ $darkMode := resources.Get "js/dark-mode.js" }}
     {{ with $darkMode }}
-    <script src="{{ .Permalink }}"></script>
+    {{ $darkMode = . | minify | fingerprint }}
+    <script src="{{ $darkMode.Permalink }}" integrity="{{ $darkMode.Data.Integrity }}" crossorigin="anonymous"></script>
     {{ end }}
   </body>
 </html>

@@ -48,15 +48,24 @@ html[data-theme="dark"] {
   --color-link-hover: #2563eb;
 }
 
+/* Respect user's reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 html[data-theme="dark"] .header {
   background: rgba(10, 10, 10, 0.85);
 }
 
-html[data-theme="light"] .theme-toggle .icon-moon {
-  display: block;
-}
-
-html[data-theme="light"] .theme-toggle .icon-sun {
+/* Theme toggle icons: show moon in light mode, sun in dark mode */
+.theme-toggle .icon-sun {
   display: none;
 }
 
@@ -66,6 +75,14 @@ html[data-theme="dark"] .theme-toggle .icon-moon {
 
 html[data-theme="dark"] .theme-toggle .icon-sun {
   display: block;
+}
+
+/* Smooth theme transition */
+html.theme-transitioning,
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease !important;
 }
 
 /* ===== Reset & Base ===== */
@@ -80,6 +97,11 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   scroll-behavior: smooth;
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 body {
@@ -150,11 +172,7 @@ img {
   transition: var(--transition);
 }
 
-@media (prefers-color-scheme: dark) {
-  .header {
-    background: rgba(10, 10, 10, 0.85);
-  }
-}
+/* Header background is controlled by html[data-theme] above; no media query needed */
 
 .header-inner {
   display: flex;
@@ -495,7 +513,98 @@ img {
   overflow-x: auto;
   background: transparent;
   border-radius: 0;
+  font-size: 0.875rem;
+  line-height: 1.7;
 }
+
+/* Syntax highlighting (Chroma) — light theme */
+.post-content pre code .chroma {
+  background: transparent;
+}
+.post-content pre code .c,
+.post-content pre code .c1,
+.post-content pre code .cm { color: #6b7280; font-style: italic; }
+.post-content pre code .k,
+.post-content pre code .kd,
+.post-content pre code .kn,
+.post-content pre code .kp,
+.post-content pre code .kr,
+.post-content pre code .kt { color: #2563eb; }
+.post-content pre code .s,
+.post-content pre code .s1,
+.post-content pre code .s2,
+.post-content pre code .sb,
+.post-content pre code .sc,
+.post-content pre code .sd,
+.post-content pre code .se,
+.post-content pre code .sh,
+.post-content pre code .si,
+.post-content pre code .sx,
+.post-content pre code .sr,
+.post-content pre code .ss { color: #059669; }
+.post-content pre code .nf,
+.post-content pre code .nx { color: #d97706; }
+.post-content pre code .nb,
+.post-content pre code .nc,
+.post-content pre code .nd,
+.post-content pre code .ni,
+.post-content pre code .ne,
+.post-content pre code .nl,
+.post-content pre code .nn,
+.post-content pre code .nt { color: #7c3aed; }
+.post-content pre code .o,
+.post-content pre code .ow { color: #1a1a1a; }
+.post-content pre code .p { color: #6b7280; }
+.post-content pre code .mf,
+.post-content pre code .mh,
+.post-content pre code .mi,
+.post-content pre code .il { color: #dc2626; }
+.post-content pre code .n { color: var(--color-code-text); }
+.post-content pre code .na { color: #0891b2; }
+.post-content pre code .w { color: var(--color-code-text); }
+
+/* Syntax highlighting (Chroma) — dark theme */
+html[data-theme="dark"] .post-content pre code .c,
+html[data-theme="dark"] .post-content pre code .c1,
+html[data-theme="dark"] .post-content pre code .cm { color: #9ca3af; }
+html[data-theme="dark"] .post-content pre code .k,
+html[data-theme="dark"] .post-content pre code .kd,
+html[data-theme="dark"] .post-content pre code .kn,
+html[data-theme="dark"] .post-content pre code .kp,
+html[data-theme="dark"] .post-content pre code .kr,
+html[data-theme="dark"] .post-content pre code .kt { color: #60a5fa; }
+html[data-theme="dark"] .post-content pre code .s,
+html[data-theme="dark"] .post-content pre code .s1,
+html[data-theme="dark"] .post-content pre code .s2,
+html[data-theme="dark"] .post-content pre code .sb,
+html[data-theme="dark"] .post-content pre code .sc,
+html[data-theme="dark"] .post-content pre code .sd,
+html[data-theme="dark"] .post-content pre code .se,
+html[data-theme="dark"] .post-content pre code .sh,
+html[data-theme="dark"] .post-content pre code .si,
+html[data-theme="dark"] .post-content pre code .sx,
+html[data-theme="dark"] .post-content pre code .sr,
+html[data-theme="dark"] .post-content pre code .ss { color: #34d399; }
+html[data-theme="dark"] .post-content pre code .nf,
+html[data-theme="dark"] .post-content pre code .nx { color: #fbbf24; }
+html[data-theme="dark"] .post-content pre code .nb,
+html[data-theme="dark"] .post-content pre code .nc,
+html[data-theme="dark"] .post-content pre code .nd,
+html[data-theme="dark"] .post-content pre code .ni,
+html[data-theme="dark"] .post-content pre code .ne,
+html[data-theme="dark"] .post-content pre code .nl,
+html[data-theme="dark"] .post-content pre code .nn,
+html[data-theme="dark"] .post-content pre code .nt { color: #a78bfa; }
+html[data-theme="dark"] .post-content pre code .o,
+html[data-theme="dark"] .post-content pre code .ow { color: #e5e5e5; }
+html[data-theme="dark"] .post-content pre code .p { color: #9ca3af; }
+html[data-theme="dark"] .post-content pre code .mf,
+html[data-theme="dark"] .post-content pre code .mh,
+html[data-theme="dark"] .post-content pre code .mi,
+html[data-theme="dark"] .post-content pre code .il { color: #f87171; }
+html[data-theme="dark"] .post-content pre code .n { color: var(--color-code-text); }
+html[data-theme="dark"] .post-content pre code .na { color: #22d3ee; }
+html[data-theme="dark"] .post-content pre code .w { color: var(--color-code-text); }
 
 .post-content strong {
   font-weight: 600;
@@ -717,7 +826,8 @@ img {
 @media print {
   .header,
   .footer,
-  .social-links {
+  .social-links,
+  .theme-toggle {
     display: none;
   }
   
