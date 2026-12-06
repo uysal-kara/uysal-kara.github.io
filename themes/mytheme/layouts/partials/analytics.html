@@ -1,4 +1,4 @@
-{{ if .Site.Params.analytics }}
+{{ if and hugo.IsProduction .Site.Params.analytics }}
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id={{ .Site.Params.analytics }}"></script>
 <script>

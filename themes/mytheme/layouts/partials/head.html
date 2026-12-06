@@ -1,49 +1,64 @@
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+{{- $pageTitle := .Site.Title -}}
+{{- $socialTitle := printf "%s – %s" .Site.Title .Site.Params.description -}}
+{{- if .IsHome -}}
+  {{- $pageTitle = $socialTitle -}}
+{{- else if .Title -}}
+  {{- $pageTitle = printf "%s – %s" .Title .Site.Title -}}
+  {{- $socialTitle = .Title -}}
+{{- end -}}
+{{- $description := .Params.description | default .Site.Params.description -}}
+{{- $isPost := and .IsPage (eq .Section "posts") -}}
+{{- $ogImage := (.Params.image | default "images/og-banner.png") | absURL -}}
 
-<title>{{ if .Title }}{{ .Title }} – {{ end }}{{ .Site.Title }}</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+
+<title>{{ $pageTitle }}</title>
 
 {{ $styles := resources.Get "css/main.css" }}
 {{ with $styles }}
   {{ $styles = . | minify | fingerprint }}
-  <link rel="stylesheet" href="{{ $styles.Permalink }}" integrity="{{ $styles.Data.Integrity }}" crossorigin="anonymous">
+  <link rel="stylesheet" href="{{ $styles.Permalink }}" integrity="{{ $styles.Data.Integrity }}" crossorigin="anonymous" />
 {{ end }}
 
-{{ if .Params.description }}
-<meta name="description" content="{{ .Params.description }}" />
-<meta property="og:description" content="{{ .Params.description }}" />
-{{ else }}
-<meta name="description" content="{{ .Site.Params.description }}">
-<meta property="og:description" content="{{ .Site.Params.description }}" />
-{{ end }}
-
-<!-- OpenGraph Image -->
-{{ if .Params.image }}
-<meta property="og:image" content="{{ .Params.image | absURL }}" />
-<meta name="twitter:image" content="{{ .Params.image | absURL }}" />
-{{ else }}
-<meta property="og:image" content="{{ "images/og-banner.png" | absURL }}" />
-<meta name="twitter:image" content="{{ "images/og-banner.png" | absURL }}" />
-{{ end }}
-
+<meta name="description" content="{{ $description }}" />
 <meta name="author" content="{{ .Site.Title }}" />
+{{- if .Params.tags }}
+<meta name="keywords" content="{{ delimit .Params.tags ", " }}, Uysal KARA, Software Developer" />
+{{- else }}
 <meta name="keywords" content="Uysal KARA, Software Developer, Java, DDD, TDD, Microservices, Spring Boot" />
+{{- end }}
 
-{{ if .Title }}
-<meta property="og:title" content="{{ .Title }}" />
-<meta property="twitter:title" content="{{ .Title }}" />
-{{ else }}
-<meta property="og:title" content="{{ .Site.Title }} - {{ .Site.Params.description }}" />
-<meta property="twitter:title" content="{{ .Site.Title }} - {{ .Site.Params.description }}" />
-{{ end }}
-
-<meta property="og:type" content="website" />
+<!-- OpenGraph -->
+<meta property="og:title" content="{{ $socialTitle }}" />
+<meta property="og:description" content="{{ $description }}" />
+<meta property="og:type" content="{{ if $isPost }}article{{ else }}website{{ end }}" />
 <meta property="og:url" content="{{ .Permalink }}" />
 <meta property="og:site_name" content="{{ .Site.Title }}" />
 <meta property="og:locale" content="en_US" />
+<meta property="og:image" content="{{ $ogImage }}" />
+{{- if not .Params.image }}
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+{{- end }}
+<meta property="og:image:alt" content="{{ $socialTitle }}" />
+{{- if $isPost }}
+<meta property="article:published_time" content="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}" />
+{{- if not .Lastmod.IsZero }}
+<meta property="article:modified_time" content="{{ .Lastmod.Format "2006-01-02T15:04:05Z07:00" }}" />
+{{- end }}
+<meta property="article:author" content="{{ .Site.Title }}" />
+{{- range .Params.tags }}
+<meta property="article:tag" content="{{ . }}" />
+{{- end }}
+{{- end }}
 
+<!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:creator" content="@uysal_kara" />
+<meta name="twitter:title" content="{{ $socialTitle }}" />
+<meta name="twitter:description" content="{{ $description }}" />
+<meta name="twitter:image" content="{{ $ogImage }}" />
 
 <!-- Theme color for mobile browsers (updated by dark-mode.js on toggle) -->
 <meta name="theme-color" content="#2563eb" />
@@ -54,10 +69,10 @@
 <!-- Canonical URL -->
 <link rel="canonical" href="{{ .Permalink }}" />
 
-<!-- Favicon -->
-<link rel="icon" type="image/x-icon" href="{{ "images/favicon.ico" | absURL }}" />
-<link rel="apple-touch-icon" href="{{ "images/favicon.ico" | absURL }}" />
-<link rel="icon" type="image/svg+xml" href="{{ "images/favicon.ico" | absURL }}" />
+<!-- Favicon & App Icons -->
+<link rel="icon" type="image/svg+xml" href="{{ "images/favicon.svg" | absURL }}" />
+<link rel="icon" type="image/x-icon" href="{{ "images/favicon.ico" | absURL }}" sizes="16x16 24x24 32x32" />
+<link rel="apple-touch-icon" sizes="192x192" href="{{ "images/icon-192.png" | absURL }}" />
 
 <!-- RSS Feed -->
 {{ range .AlternativeOutputFormats -}}
@@ -67,6 +82,6 @@
 <!-- Google Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
 {{ partial "schema.html" . }}

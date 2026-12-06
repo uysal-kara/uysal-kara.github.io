@@ -1,69 +1,73 @@
-{{- /* JSON-LD structured data for SEO */ -}}
+{{- /* JSON-LD structured data for SEO (serialized via dict + jsonify to guarantee valid JSON) */ -}}
 {{- $siteTitle := .Site.Title -}}
 {{- $siteDesc := .Site.Params.description -}}
 {{- $siteURL := .Site.BaseURL -}}
-{{- $author := .Site.Title -}}
+{{- $logoURL := "images/icon-512.png" | absURL -}}
 
-{{- if .IsPage -}}
-{{- /* BlogPosting for posts and single pages */ -}}
+{{- if and .IsPage (eq .Section "posts") -}}
+  {{- $desc := .Params.description | default $siteDesc -}}
+  {{- $image := (.Params.image | default "images/og-banner.png") | absURL -}}
+  {{- $blogPost := dict
+    "@context" "https://schema.org"
+    "@type" "BlogPosting"
+    "headline" .Title
+    "description" $desc
+    "image" $image
+    "author" (dict "@type" "Person" "name" $siteTitle "url" $siteURL)
+    "publisher" (dict
+      "@type" "Organization"
+      "name" $siteTitle
+      "logo" (dict "@type" "ImageObject" "url" $logoURL)
+    )
+    "datePublished" (.Date.Format "2006-01-02T15:04:05Z07:00")
+    "url" .Permalink
+    "mainEntityOfPage" (dict "@type" "WebPage" "@id" .Permalink)
+    "wordCount" .WordCount
+  -}}
+  {{- if not .Lastmod.IsZero -}}
+    {{- $blogPost = merge $blogPost (dict "dateModified" (.Lastmod.Format "2006-01-02T15:04:05Z07:00")) -}}
+  {{- end -}}
+  {{- with .Params.tags -}}
+    {{- $blogPost = merge $blogPost (dict "keywords" .) -}}
+  {{- end -}}
 <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BlogPosting",
-  "headline": "{{ .Title }}",
-  "description": {{ if .Params.description }}{{ .Params.description | jsonify }}{{ else }}{{ $siteDesc | jsonify }}{{ end }},
-  "image": "{{ if .Params.image }}{{ .Params.image | absURL }}{{ else }}{{ "images/og-banner.png" | absURL }}{{ end }}",
-  "author": {
-    "@type": "Person",
-    "name": "{{ $author }}"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "{{ $siteTitle }}",
-    "logo": {
-      "@type": "ImageObject",
-      "url": "{{ "images/og-banner.png" | absURL }}"
-    }
-  },
-  "datePublished": "{{ .Date.Format "2006-01-02T15:04:05-07:00" }}",
-  {{- if .Lastmod }}
-  "dateModified": "{{ .Lastmod.Format "2006-01-02T15:04:05-07:00" }}",
-  {{- end }}
-  "url": "{{ .Permalink }}",
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": "{{ .Permalink }}"
-  }
-}
+{{ $blogPost | jsonify (dict "indent" "  ") | safeJS }}
 </script>
 {{- else -}}
-{{- /* Person + WebSite for homepage and listing pages */ -}}
+  {{- $sameAs := slice -}}
+  {{- with .Site.Params.github -}}{{- $sameAs = $sameAs | append (printf "https://github.com/%s" .) -}}{{- end -}}
+  {{- with .Site.Params.linkedin -}}{{- $sameAs = $sameAs | append (printf "https://www.linkedin.com/in/%s" .) -}}{{- end -}}
+  {{- with .Site.Params.stackoverflow -}}{{- $sameAs = $sameAs | append (printf "https://stackoverflow.com/users/%s" .) -}}{{- end -}}
+
+  {{- $person := dict
+    "@context" "https://schema.org"
+    "@type" "Person"
+    "name" $siteTitle
+    "jobTitle" $siteDesc
+    "url" $siteURL
+  -}}
+  {{- with .Site.Params.avatar -}}
+    {{- $person = merge $person (dict "image" .) -}}
+  {{- end -}}
+  {{- with .Site.Params.email -}}
+    {{- $person = merge $person (dict "email" (printf "mailto:%s" .)) -}}
+  {{- end -}}
+  {{- if gt (len $sameAs) 0 -}}
+    {{- $person = merge $person (dict "sameAs" $sameAs) -}}
+  {{- end -}}
+
+  {{- $website := dict
+    "@context" "https://schema.org"
+    "@type" "WebSite"
+    "name" $siteTitle
+    "url" $siteURL
+    "description" $siteDesc
+    "publisher" (dict "@type" "Person" "name" $siteTitle)
+  -}}
 <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Person",
-  "name": "{{ $siteTitle }}",
-  "jobTitle": "{{ $siteDesc }}",
-  "url": "{{ $siteURL }}",
-  "sameAs": [
-    {{- if .Site.Params.github }}"https://github.com/{{ .Site.Params.github }}",{{ end }}
-    {{- if .Site.Params.linkedin }}"https://www.linkedin.com/in/{{ .Site.Params.linkedin }}",{{ end }}
-    {{- if .Site.Params.stackoverflow }}"https://stackoverflow.com/users/{{ .Site.Params.stackoverflow }}",{{ end }}
-    {{- if .Site.Params.email }}"mailto:{{ .Site.Params.email }}"{{ end }}
-  ]
-}
+{{ $person | jsonify (dict "indent" "  ") | safeJS }}
 </script>
 <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  "name": "{{ $siteTitle }}",
-  "url": "{{ $siteURL }}",
-  "description": "{{ $siteDesc }}",
-  "publisher": {
-    "@type": "Organization",
-    "name": "{{ $siteTitle }}"
-  }
-}
+{{ $website | jsonify (dict "indent" "  ") | safeJS }}
 </script>
 {{- end -}}
