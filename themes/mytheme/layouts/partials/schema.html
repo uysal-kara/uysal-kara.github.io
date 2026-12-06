@@ -47,7 +47,9 @@
   "url": "{{ $siteURL }}",
   "sameAs": [
     {{- if .Site.Params.github }}"https://github.com/{{ .Site.Params.github }}",{{ end }}
-    {{- if .Site.Params.linkedin }}"https://www.linkedin.com/in/{{ .Site.Params.linkedin }}"{{ end }}
+    {{- if .Site.Params.linkedin }}"https://www.linkedin.com/in/{{ .Site.Params.linkedin }}",{{ end }}
+    {{- if .Site.Params.stackoverflow }}"https://stackoverflow.com/users/{{ .Site.Params.stackoverflow }}",{{ end }}
+    {{- if .Site.Params.email }}"mailto:{{ .Site.Params.email }}"{{ end }}
   ]
 }
 </script>
